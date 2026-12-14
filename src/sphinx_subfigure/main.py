@@ -7,6 +7,8 @@ import string
 
 from docutils import nodes
 from docutils.parsers.rst import directives
+from docutils.transforms.misc import ClassAttribute
+from sphinx import addnodes
 from sphinx.application import Sphinx
 from sphinx.util.docutils import SphinxDirective
 from sphinx.util.typing import ExtensionMetadata
@@ -76,12 +78,20 @@ class SubfigureDirective(SphinxDirective):
 
         number_of_images = 0
         has_caption = False
+        highlights: list[addnodes.highlightlang] = []
         for idx, child in enumerate(list(figure_node)):
             if isinstance(child, nodes.image):
                 child["subfigure_area"] = self._area_identifier(number_of_images)
                 number_of_images += 1
             elif isinstance(child, nodes.comment):
                 figure_node.remove(child)
+            elif isinstance(child, nodes.pending) and child.transform is ClassAttribute:
+                # Keep rst-class next to its target until docutils applies it.
+                continue
+            elif isinstance(child, addnodes.highlightlang):
+                # Sphinx processes highlight after the figure layout transforms.
+                figure_node.remove(child)
+                highlights.append(child)
             elif (
                 isinstance(child, nodes.paragraph)
                 and child.children
@@ -128,6 +138,10 @@ class SubfigureDirective(SphinxDirective):
 
         if not number_of_images:
             raise self.error("Invalid subfigure content (no images found)")
+        if isinstance(figure_node[-1], nodes.pending):
+            raise self.error(
+                "Invalid subfigure content (rst-class must precede an image or caption)"
+            )
         layout_string = self.arguments[0] if self.arguments else 1
         figure_node["layout"] = {}
         figure_node["layout"]["default"] = self.generate_layout(
@@ -140,7 +154,8 @@ class SubfigureDirective(SphinxDirective):
                     self.options.get(layout_opt), number_of_images, ltype=layout_opt
                 )
 
-        return [figure_node]
+        # Keep the figure first so an outer rst-class still targets it.
+        return [figure_node, *highlights]
 
     def _is_substitution_paragraph(self, node: nodes.Node) -> bool:
         """Whether a paragraph is a row of would-be substitution images.

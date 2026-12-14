@@ -106,6 +106,11 @@ def test_too_many_images(sphinx_doctree: CreateDoctree):
             id="no images",
         ),
         pytest.param(
+            ".. subfigure:: A\n\n   .. image:: image.png\n\n   .. rst-class:: last\n",
+            "rst-class must precede an image or caption",
+            id="trailing rst-class",
+        ),
+        pytest.param(
             ".. |img| image:: image.png\n\n.. subfigure:: AB\n\n   |img| |img|\n",
             "substitution images are not supported",
             id="substitution images",
@@ -180,6 +185,24 @@ def test_comments_ignored(sphinx_doctree: CreateDoctree):
     )
     assert not result.warnings
     assert "comment" not in result.get_resolved_pformat()
+
+
+def test_highlight_in_subfigure(sphinx_doctree: CreateDoctree) -> None:
+    """A highlight directive sets the language without taking the image's class."""
+    sphinx_doctree.set_conf({"extensions": ["sphinx_subfigure"]})
+    sphinx_doctree.buildername = "man"
+    sphinx_doctree.srcdir.joinpath("image.png").write_bytes(IMAGE_PNG)
+    result = sphinx_doctree(
+        ".. subfigure:: A\n\n"
+        "   .. rst-class:: example\n\n"
+        "   .. highlight:: javascript\n\n"
+        "   .. image:: image.png\n\n"
+        "::\n\n   console.log(42)\n"
+    )
+    assert not result.warnings
+    doctree = result.get_resolved_doctree()
+    assert next(doctree.findall(nodes.image))["classes"] == ["example"]
+    assert next(doctree.findall(nodes.literal_block))["language"] == "javascript"
 
 
 def test_gap_unitless(sphinx_doctree: CreateDoctree):
