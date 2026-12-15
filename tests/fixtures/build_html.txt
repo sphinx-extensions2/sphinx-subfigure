@@ -94,3 +94,29 @@ subcaptions
 </div>
 </figure>
 .
+
+rst-class before and between images
+.
+.. subfigure:: AB
+
+   .. rst-class:: first
+
+   .. image:: image.png
+      :alt: one
+
+   .. rst-class:: second
+
+   .. image:: image.png
+      :alt: two
+.
+<figure class="sphinx-subfigure align-default">
+<div class="sphinx-subfigure-grid ss-layout-default-AB" style="display: grid;">
+<div class="sphinx-subfigure-area" style="display: flex; flex-direction: column; justify-content: center; align-items: center; grid-area: A;">
+<img alt="one" class="first" src="_images/image.png"/>
+</div>
+<div class="sphinx-subfigure-area" style="display: flex; flex-direction: column; justify-content: center; align-items: center; grid-area: B;">
+<img alt="two" class="second" src="_images/image.png"/>
+</div>
+</div>
+</figure>
+.

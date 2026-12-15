@@ -61,6 +61,9 @@ Or, for a more complex, responsive layout:
 6. Additional layouts can be defined with `:layout-sm:`, `:layout-lg:`, `:layout-xl:`, and `:layout-xxl:`, for different screen sizes (HTML only).
 
 Images must use the `image` directive (`{image}` in MyST), or MyST image syntax `![alt](path)`.
+In reStructuredText, place `.. rst-class:: example` before an image to give that image the class `example`.
+A `.. highlight::` directive inside the figure sets the language for subsequent code blocks as usual.
+
 reStructuredText substitution references such as `|img|` cannot be used as subfigure images
 (they are resolved after the directive runs),
 so a paragraph made up only of image substitutions, or of substitutions defined further down the document, is an error.
@@ -117,7 +120,7 @@ Options for `subfigure` directive:
 | `align` | left\|center\|right | Alignment of figure |
 | `subcaptions` | above\|below | Position of image captions |
 | `name` | string | Label name of the figure |
-| `class` | space-delimited | CSS class(es) for the figure |
+| `class` | space-delimited | CSS class(es) for the figure as a whole |
 | `class-grid` | space-delimited | CSS class(es) for the grid |
 | `class-area` | space-delimited | CSS class(es) for each area |
 
