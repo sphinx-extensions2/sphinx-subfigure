@@ -53,6 +53,10 @@ Or, for a more complex, responsive layout:
     Figure Caption
 ```
 
+You can also specify a column count instead of a grid, both for the default layout and for each screen size.
+Use ASCII digits from `1` to `26` without signs, separators or leading zeros.
+For example, `.. subfigure:: 2` lays out three images as `AB|C.`.
+
 1. Each image is automatically assigned an *area identifier* (A, B, C, etc.).
 2. Layouts are formed by composing the areas into a grid, with rows delimited by `|`.
 3. Each area must be used exactly once in the layout, and form a single rectangle.
@@ -108,10 +112,10 @@ Options for `subfigure` directive:
 
 | name | type | description |
 | ---- | ---- | ----------- |
-| `layout-sm` | string | Layout for small screens |
-| `layout-lg` | string | Layout for large screens |
-| `layout-xl` | string | Layout for extra large screens |
-| `layout-xxl` | string | Layout for extra extra large screens |
+| `layout-sm` | grid or column count | Layout for small screens |
+| `layout-lg` | grid or column count | Layout for large screens |
+| `layout-xl` | grid or column count | Layout for extra large screens |
+| `layout-xxl` | grid or column count | Layout for extra extra large screens |
 | `gap` | length | Space between image areas (a unitless number is taken as px) |
 | `width` | length | Width of figure (a unitless number is taken as px) |
 | `align` | left\|center\|right | Alignment of figure |

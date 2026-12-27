@@ -223,6 +223,46 @@ def test_width_units(sphinx_doctree: CreateDoctree, width: str, style: str):
     assert html.select_one("figure.sphinx-subfigure")["style"] == style
 
 
+@pytest.mark.parametrize(
+    "layout,option",
+    [
+        ("+2", "layout"),
+        ("1_0", "layout"),
+        ("\u0662", "layout"),
+        ("\uff12", "layout"),
+        ("02", "layout"),
+        ("27", "layout"),
+        ("2\n   :layout-sm: +2", "layout-sm"),
+        ("2\n   :layout-lg: 1981", "layout-lg"),
+    ],
+)
+def test_invalid_column_count(
+    sphinx_doctree: CreateDoctree, layout: str, option: str
+) -> None:
+    """Reject malformed or oversized column counts, including responsive ones."""
+    sphinx_doctree.set_conf({"extensions": ["sphinx_subfigure"]})
+    sphinx_doctree.buildername = "html"
+    sphinx_doctree.srcdir.joinpath("image.png").write_bytes(IMAGE_PNG)
+    result = sphinx_doctree(f".. subfigure:: {layout}\n\n   .. image:: image.png\n")
+    assert f"Invalid subfigure {option} (" in result.warnings
+
+
+@pytest.mark.parametrize("builder", ["html", "latex", "man"])
+def test_column_count_limits(sphinx_doctree: CreateDoctree, builder: str) -> None:
+    """Allow the default single column and pad the largest valid grid."""
+    sphinx_doctree.set_conf({"extensions": ["sphinx_subfigure"]})
+    sphinx_doctree.buildername = builder
+    sphinx_doctree.srcdir.joinpath("image.png").write_bytes(IMAGE_PNG)
+    result = sphinx_doctree(
+        ".. subfigure::\n   :layout-xl: 26\n\n"
+        "   .. image:: image.png\n\n   .. image:: image.png\n"
+    )
+    assert not result.warnings
+    figure = next(result.get_resolved_doctree().findall(nodes.figure))
+    assert figure["layout"]["default"] == [["A"], ["B"]]
+    assert figure["layout"]["xl"] == [list("AB" + "." * 24)]
+
+
 def test_css_breakpoint_order(sphinx_doctree: CreateDoctree):
     """Test that media-query blocks are emitted in ascending breakpoint order,
     regardless of the order in which figures define them (else, with equal

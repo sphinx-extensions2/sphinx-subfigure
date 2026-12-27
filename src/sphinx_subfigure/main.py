@@ -209,7 +209,7 @@ class SubfigureDirective(SphinxDirective):
         validate: bool = True,
     ) -> list[list[str]]:
         """Generate a layout from a string."""
-        layout = self._generate_layout(layout_string, items)
+        layout = self._generate_layout(layout_string, items, ltype)
         if validate:
             self._validate_layout(layout, items, ltype)
         return layout
@@ -265,21 +265,28 @@ class SubfigureDirective(SphinxDirective):
             if expected_indices != indices:
                 raise self.error(f"{prefix} (area {area} is not a single rectangular)")
 
-    def _generate_layout(self, layout_string: str, items: int) -> list[list[str]]:
+    def _generate_layout(
+        self, layout_string: str, items: int, ltype: str
+    ) -> list[list[str]]:
         """Generate a figure layout from a string."""
         layout = []
 
         # if an integer is given, generate a layout with this many columns
         # this is similar to the CSS: grid-template-columns: repeat(columns, 1fr)
-        try:
-            layout_columns = int(layout_string)
-        except ValueError:
-            pass
-        else:
-            if layout_columns < 1:
+        layout_string = str(layout_string)
+        if layout_string.isascii() and layout_string.isdigit():
+            max_columns = len(string.ascii_uppercase)
+            # Bound the digit count before converting or padding the grid.
+            if (
+                layout_string.startswith("0")
+                or len(layout_string) > len(str(max_columns))
+                or int(layout_string) > max_columns
+            ):
                 raise self.error(
-                    "Invalid subfigure layout (number of columns must be positive)"
+                    f"Invalid subfigure {ltype} (number of columns must be positive, "
+                    f"at most {max_columns} and without leading zeros)"
                 )
+            layout_columns = int(layout_string)
             for row in range(math.ceil(items / layout_columns)):
                 layout.append([])
                 for col in range(layout_columns):
