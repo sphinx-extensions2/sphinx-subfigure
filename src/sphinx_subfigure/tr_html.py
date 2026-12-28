@@ -154,9 +154,10 @@ class SubfigureHtmlTransform(SphinxPostTransform):
                 item_node = SubfigureGridItemHtml(classes=area_classes)
                 # if fig_node["layout_type"] == "areas":
                 item_node["area"] = child["subfigure_area"]
-                if fig_node.get("subcaptions") and child.get("alt"):
+                image = child[0] if isinstance(child, nodes.reference) else child
+                if fig_node.get("subcaptions") and image.get("alt"):
                     item_node["caption-align"] = fig_node["subcaptions"]
-                    item_node["caption"] = child["alt"]
+                    item_node["caption"] = image["alt"]
                 item_node.append(child)
                 grid_node.append(item_node)
 

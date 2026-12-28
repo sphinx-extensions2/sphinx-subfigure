@@ -108,9 +108,10 @@ class SubfigureLaTexTransform(SphinxPostTransform):
                     if flattened[subfigs][2]:
                         subcaption_node["new-row"] = True
                     subfigs += 1
-                    if fig_node.get("subcaptions") and child.get("alt"):
+                    image = child[0] if isinstance(child, nodes.reference) else child
+                    if fig_node.get("subcaptions") and image.get("alt"):
                         subcaption_node["caption-align"] = fig_node["subcaptions"]
-                        subcaption_node["caption"] = child["alt"]
+                        subcaption_node["caption"] = image["alt"]
                     subcaption_node += child
                     children.append(subcaption_node)
             fig_node.children = children

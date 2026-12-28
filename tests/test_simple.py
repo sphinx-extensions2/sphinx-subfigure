@@ -41,6 +41,8 @@ def test_build_html(file_params, sphinx_doctree: CreateDoctree):
         Path(result.builder.outdir).joinpath("index.html").read_text(), "html.parser"
     )
     fig_html = str(html.select_one("figure.sphinx-subfigure"))
+    # Docutils versions differ on the newline after a linked image.
+    fig_html = fig_html.replace("/>\n</a>", "/></a>")
     file_params.assert_expected(fig_html, rstrip_lines=True)
 
 
@@ -243,14 +245,43 @@ def test_css_breakpoint_order(sphinx_doctree: CreateDoctree):
     assert html.index("min-width: 992px") < html.index("min-width: 1200px")
 
 
-def test_myst_image_paragraph_trailing_text(sphinx_doctree: CreateDoctree):
+def test_myst_linked_image(sphinx_doctree: CreateDoctree):
+    """Keep linked and plain images in the same MyST paragraph in order."""
+    sphinx_doctree.set_conf({"extensions": ["sphinx_subfigure", "myst_parser"]})
+    sphinx_doctree.buildername = "html"
+    sphinx_doctree.srcdir.joinpath("image.png").write_bytes(IMAGE_PNG)
+    result = sphinx_doctree(
+        "```{subfigure} AB\n[![a](image.png)](https://example.com) ![b](image.png)\n```\n",
+        filename="index.md",
+    )
+    assert not result.warnings
+    figure = next(result.get_resolved_doctree().findall(nodes.figure))
+    first, second = figure[0].children
+    assert first["area"] == "A"
+    assert first[0]["refuri"] == "https://example.com"
+    assert first[0][0]["alt"] == "a"
+    assert second["area"] == "B"
+    assert second[0]["alt"] == "b"
+
+
+@pytest.mark.parametrize(
+    "trailing",
+    [
+        "trailing text",
+        "[text](https://example.com)",
+        "[![b](image.png) text](https://example.com)",
+    ],
+)
+def test_myst_image_paragraph_trailing_text(
+    sphinx_doctree: CreateDoctree, trailing: str
+):
     """Test that non-whitespace inline content in a MyST image paragraph
     errors, rather than being silently discarded."""
     sphinx_doctree.set_conf({"extensions": ["sphinx_subfigure", "myst_parser"]})
     sphinx_doctree.buildername = "html"
     sphinx_doctree.srcdir.joinpath("image.png").write_bytes(IMAGE_PNG)
     result = sphinx_doctree(
-        "```{subfigure} A\n![a](image.png) trailing text\n```\n",
+        f"```{{subfigure}} A\n![a](image.png) {trailing}\n```\n",
         filename="index.md",
     )
     assert "non-image content within an image paragraph" in result.warnings

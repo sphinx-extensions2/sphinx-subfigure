@@ -27,6 +27,7 @@ For example, to simply place two images side-by-side:
 .. subfigure:: AB
 
    .. image:: imageA.png
+      :target: https://example.com
 
    .. image:: imageB.png
 ```
@@ -61,6 +62,9 @@ Or, for a more complex, responsive layout:
 6. Additional layouts can be defined with `:layout-sm:`, `:layout-lg:`, `:layout-xl:`, and `:layout-xxl:`, for different screen sizes (HTML only).
 
 Images must use the `image` directive (`{image}` in MyST), or MyST image syntax `![alt](path)`.
+To make an individual image clickable, add `:target:` to its `image` directive as in the first example,
+or use a linked image in MyST, such as `[![Image A](imageA.png)](https://example.com)`.
+
 reStructuredText substitution references such as `|img|` cannot be used as subfigure images
 (they are resolved after the directive runs),
 so a paragraph made up only of image substitutions, or of substitutions defined further down the document, is an error.

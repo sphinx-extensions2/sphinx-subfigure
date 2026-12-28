@@ -116,3 +116,23 @@ empty area
 \end{subfigure}
 \end{figure}
 .
+
+linked image
+.
+.. subfigure:: A
+   :subcaptions: above
+
+   .. image:: image.png
+      :target: https://example.com
+      :alt: Image A
+.
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.99\textwidth}
+\centering
+\caption{Image A}
+
+\sphinxhref{https://example.com}{\sphinxincludegraphics{{image}.png}}
+\end{subfigure}
+\end{figure}
+.

@@ -45,3 +45,18 @@ layout with spaces
             <SubfigureGridItemHtml area="D" classes="sphinx-subfigure-area">
                 <image alt="hallo" candidates="{'*': 'image.png'}" subfigure_area="D" uri="image.png">
 .
+
+linked image
+.
+.. subfigure:: A
+
+   .. image:: image.png
+      :target: https://example.com
+.
+<document source="<src>/index.rst" subfig_layouts="{'default': {'ss-layout-default-A': [['A']]}}">
+    <figure area_classes="" classes="sphinx-subfigure" grid_classes="" is_subfigure="true" layout="{'default': [['A']]}">
+        <SubfigureGridHtml classes="sphinx-subfigure-grid ss-layout-default-A">
+            <SubfigureGridItemHtml area="A" classes="sphinx-subfigure-area">
+                <reference refuri="https://example.com" subfigure_area="A">
+                    <image candidates="{'*': 'image.png'}" uri="image.png">
+.
