@@ -70,6 +70,30 @@ def test_build_latex(file_params, sphinx_doctree: CreateDoctree):
     file_params.assert_expected(fig_tex, rstrip_lines=True)
 
 
+@pytest.mark.parametrize(
+    "options, length",
+    [
+        (":width: 50%", r"\dimexpr 0.500\linewidth\relax"),
+        (":align: center\n   :width: 8cm", r"\dimexpr 8cm\relax"),
+        (":align: left\n   :width: 50%", r"\linewidth"),
+        (":align: right\n   :width: 50%", r"\linewidth"),
+    ],
+)
+def test_latex_grid_width(sphinx_doctree: CreateDoctree, options: str, length: str):
+    """Apply the figure width once, even when Sphinx creates a wrapfigure."""
+    sphinx_doctree.set_conf({"extensions": ["sphinx_subfigure"], "project": "test"})
+    sphinx_doctree.buildername = "latex"
+    sphinx_doctree.srcdir.joinpath("image.png").write_bytes(IMAGE_PNG)
+    result = sphinx_doctree(
+        f".. subfigure:: AB\n   {options}\n\n"
+        "   .. image:: image.png\n\n"
+        "   .. image:: image.png\n"
+    )
+    assert not result.warnings
+    tex = Path(result.builder.outdir).joinpath("test.tex").read_text()
+    assert tex.count(r"\begin{subfigure}{0.495" + length + "}") == 2
+
+
 def test_extension_metadata(sphinx_doctree: CreateDoctree):
     """The extension declares its version and parallel read/write safety."""
     sphinx_doctree.set_conf({"extensions": ["sphinx_subfigure"]})
