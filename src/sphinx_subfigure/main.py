@@ -33,6 +33,15 @@ def setup(app: Sphinx) -> ExtensionMetadata:
     }
 
 
+def _is_image(node: nodes.Node) -> bool:
+    """Accept a plain image or a link containing exactly one image."""
+    return isinstance(node, nodes.image) or (
+        isinstance(node, nodes.reference)
+        and len(node.children) == 1
+        and isinstance(node[0], nodes.image)
+    )
+
+
 class SubfigureDirective(SphinxDirective):
     """A sphinx directive to create sub-figures."""
 
@@ -77,7 +86,7 @@ class SubfigureDirective(SphinxDirective):
         number_of_images = 0
         has_caption = False
         for idx, child in enumerate(list(figure_node)):
-            if isinstance(child, nodes.image):
+            if _is_image(child):
                 child["subfigure_area"] = self._area_identifier(number_of_images)
                 number_of_images += 1
             elif isinstance(child, nodes.comment):
@@ -85,11 +94,11 @@ class SubfigureDirective(SphinxDirective):
             elif (
                 isinstance(child, nodes.paragraph)
                 and child.children
-                and isinstance(child[0], nodes.image)
+                and _is_image(child[0])
             ):
                 images = []
                 for sub in child:
-                    if not isinstance(sub, nodes.image):
+                    if not _is_image(sub):
                         # allow whitespace between images, but do not silently
                         # discard any other inline content
                         if isinstance(sub, nodes.Text) and not sub.astext().strip():

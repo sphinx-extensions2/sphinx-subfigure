@@ -94,3 +94,22 @@ subcaptions
 </div>
 </figure>
 .
+
+linked image
+.
+.. subfigure:: A
+   :subcaptions: above
+
+   .. image:: image.png
+      :target: https://example.com
+      :alt: Image A
+.
+<figure class="sphinx-subfigure align-default">
+<div class="sphinx-subfigure-grid ss-layout-default-A" style="display: grid;">
+<div class="sphinx-subfigure-area" style="display: flex; flex-direction: column; justify-content: center; align-items: center; grid-area: A;">
+<span class="caption">Image A</span>
+<a class="reference external image-reference" href="https://example.com"><img alt="Image A" src="_images/image.png"/></a>
+</div>
+</div>
+</figure>
+.
