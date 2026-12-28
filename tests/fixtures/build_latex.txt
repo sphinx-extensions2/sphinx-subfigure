@@ -10,12 +10,12 @@ horizontal
 .
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}{0.495\textwidth}
+\begin{subfigure}{0.495\linewidth}
 \centering
 
 \noindent\sphinxincludegraphics{{image}.png}
 \end{subfigure}
-\begin{subfigure}{0.495\textwidth}
+\begin{subfigure}{0.495\linewidth}
 \centering
 
 \noindent\sphinxincludegraphics{{image}.png}
@@ -35,13 +35,13 @@ vertical
 .
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}{0.99\textwidth}
+\begin{subfigure}{0.99\linewidth}
 \centering
 
 \noindent\sphinxincludegraphics{{image}.png}
 \end{subfigure}
 
-\begin{subfigure}{0.99\textwidth}
+\begin{subfigure}{0.99\linewidth}
 \centering
 
 \noindent\sphinxincludegraphics{{image}.png}
@@ -64,18 +64,18 @@ span columns
 .
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}{0.99\textwidth}
+\begin{subfigure}{0.99\linewidth}
 \centering
 
 \noindent\sphinxincludegraphics{{image}.png}
 \end{subfigure}
 
-\begin{subfigure}{0.495\textwidth}
+\begin{subfigure}{0.495\linewidth}
 \centering
 
 \noindent\sphinxincludegraphics{{image}.png}
 \end{subfigure}
-\begin{subfigure}{0.495\textwidth}
+\begin{subfigure}{0.495\linewidth}
 \centering
 
 \noindent\sphinxincludegraphics{{image}.png}
@@ -98,18 +98,18 @@ empty area
 .
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}{0.495\textwidth}
+\begin{subfigure}{0.495\linewidth}
 \centering
 
 \noindent\sphinxincludegraphics{{image}.png}
 \end{subfigure}
-\begin{subfigure}{0.495\textwidth}
+\begin{subfigure}{0.495\linewidth}
 \centering
 
 \noindent\sphinxincludegraphics{{image}.png}
 \end{subfigure}
 
-\begin{subfigure}{0.495\textwidth}
+\begin{subfigure}{0.495\linewidth}
 \centering
 
 \noindent\sphinxincludegraphics{{image}.png}

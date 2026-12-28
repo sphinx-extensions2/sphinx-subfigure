@@ -26,7 +26,17 @@ class SubfigureEnvLatex(nodes.General, nodes.Element):
 
 def visit_subfigure_grid_latex(self: LaTeXTranslator, node: SubfigureEnvLatex) -> None:
     """Visit subfigure grid node."""
-    self.body.append("\\begin{subfigure}{" + str(node["width"]) + "\\textwidth}\n")
+    figure = node.parent
+    # Sphinx already sets the line width for wrapfigures and figures in tables.
+    length = r"\linewidth"
+    if (
+        "width" in figure
+        and not self.table
+        and figure.get("align") not in {"left", "right"}
+        and (width := self.latex_image_length(figure["width"]))
+    ):
+        length = rf"\dimexpr {width}\relax"
+    self.body.append(r"\begin{subfigure}{" + str(node["width"]) + length + "}\n")
     self.body.append("\\centering\n")
     if "caption" in node and node["caption-align"] == "above":
         self.body.append("\\caption{" + self.escape(node["caption"]) + "}\n")
@@ -113,4 +123,5 @@ class SubfigureLaTexTransform(SphinxPostTransform):
                         subcaption_node["caption"] = child["alt"]
                     subcaption_node += child
                     children.append(subcaption_node)
-            fig_node.children = children
+            # Slice assignment also sets the parent of each new subfigure.
+            fig_node[:] = children
